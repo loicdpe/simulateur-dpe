@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulateur DPE gratuit — Estimez votre classe énergétique et vos aides</title>
+<meta name="description" content="Estimez gratuitement votre DPE et vos aides MaPrimeRénov', CEE et Éco-PTZ en 2 minutes. Obtenez des devis d'installateurs RGE près de chez vous.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f5f0;color:#1a1a1a;min-height:100vh;padding:2rem 1rem}
+input,select{border:0.5px solid #ccc;border-radius:8px;padding:9px 12px;font-size:14px;width:100%;outline:none;background:#fff;color:#1a1a1a}
+input:focus,select:focus{border-color:#1D9E75;box-shadow:0 0 0 3px rgba(29,158,117,0.12)}
+.w{max-width:640px;margin:0 auto}
+.header{text-align:center;margin-bottom:2rem}
+.header h1{font-size:22px;font-weight:500;color:#1a1a1a;margin-bottom:6px}
+.header p{font-size:14px;color:#666}
+.step{display:none}.step.active{display:block}
+.dots{display:flex;gap:6px;margin-bottom:2rem;align-items:center}
+.dot{width:26px;height:26px;border-radius:50%;border:0.5px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:11px;color:#888;background:#fff;flex-shrink:0}
+.dot.done{background:#1D9E75;border-color:#1D9E75;color:#fff}
+.dot.active{border:2px solid #1D9E75;color:#1D9E75;font-weight:500}
+.dline{flex:1;height:0.5px;background:#e0e0e0}
+.card{background:#fff;border:0.5px solid #e0e0e0;border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.stitle{font-size:18px;font-weight:500;margin:0 0 4px;color:#1a1a1a}
+.ssub{font-size:13px;color:#666;margin:0 0 1.25rem}
+.field{margin-bottom:1.1rem}
+.field label{display:block;font-size:12px;color:#888;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px}
+.rc{border:0.5px solid #e0e0e0;border-radius:8px;padding:10px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;color:#1a1a1a;background:#fff;transition:border-color .15s}
+.rc:hover{border-color:#aaa}
+.rc.sel{border:2px solid #1D9E75;color:#085041;background:#f0faf6}
+.rc i{font-size:18px;flex-shrink:0}
+.brow{display:flex;gap:8px;margin-top:1.25rem}
+.bnext{flex:1;background:#1D9E75;color:#fff;border:none;border-radius:8px;padding:11px 18px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s}
+.bnext:hover{background:#0F6E56}
+.bback{flex:0 0 42px;background:#f5f5f0;color:#1a1a1a;border:0.5px solid #ccc;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.bback:hover{background:#e8e8e4}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:.875rem}
+.mc{background:#f5f5f0;border-radius:8px;padding:.875rem 1rem}
+.mc .ml{font-size:11px;color:#888;margin-bottom:3px}
+.mc .mv{font-size:20px;font-weight:500;color:#1a1a1a}
+.mc .mu{font-size:11px;color:#888}
+.dpe-scale{display:flex;flex-direction:column;gap:3px;margin:.875rem 0}
+.drow{display:flex;align-items:center;gap:8px}
+.dbar{height:20px;border-radius:3px;display:flex;align-items:center;padding:0 7px;font-weight:500;color:#fff;font-size:12px;min-width:28px}
+.drow.cur .dbar{outline:2.5px solid #1a1a1a;outline-offset:1px}
+.cur-lbl{font-size:11px;color:#1D9E75;font-weight:500}
+.aide-card{background:#fff;border:0.5px solid #e0e0e0;border-radius:12px;padding:1rem 1.25rem;margin-bottom:.75rem}
+.aide-header{display:flex;align-items:center;gap:10px;margin-bottom:.5rem}
+.aide-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.aide-icon.green{background:#E1F5EE;color:#0F6E56}
+.aide-icon.blue{background:#E6F1FB;color:#185FA5}
+.aide-icon.amber{background:#FAEEDA;color:#854F0B}
+.aide-icon.purple{background:#EEEDFE;color:#534AB7}
+.aide-name{font-size:14px;font-weight:500;color:#1a1a1a}
+.aide-sub{font-size:12px;color:#888}
+.aide-montant{font-size:20px;font-weight:500;color:#1D9E75;margin-left:auto;white-space:nowrap}
+.aide-detail{font-size:12px;color:#888;margin:.25rem 0 0;padding-left:46px}
+.total-bar{background:#E1F5EE;border-radius:8px;padding:.875rem 1rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:.875rem}
+.total-bar .tl{font-size:13px;color:#085041}
+.total-bar .tv{font-size:22px;font-weight:500;color:#0F6E56}
+.warn-badge{background:#FAEEDA;border-radius:8px;padding:.625rem .875rem;font-size:12px;color:#633806;display:flex;gap:8px;align-items:flex-start;margin-bottom:.875rem}
+.lead-box{background:#f5f5f0;border-radius:12px;padding:1.1rem 1.25rem;margin-top:.875rem}
+.lead-box .lt{font-size:14px;font-weight:500;color:#1a1a1a;margin:0 0 4px}
+.lead-box .ls{font-size:12px;color:#666;margin:0 0 .875rem}
+.lfield{margin-bottom:.625rem}
+.lfield label{font-size:11px;color:#888;display:block;margin-bottom:4px}
+.lfield input{width:100%}
+.blead{width:100%;background:#1D9E75;color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:.5rem;transition:background .15s}
+.blead:hover{background:#0F6E56}
+.blead:disabled{background:#9FE1CB;cursor:not-allowed}
+.privacy{font-size:11px;color:#888;text-align:center;margin-top:.5rem;display:flex;align-items:center;justify-content:center;gap:4px}
+.sect-label{font-size:11px;font-weight:500;color:#888;text-transform:uppercase;letter-spacing:.06em;margin:.875rem 0 .5rem}
+.success-box{background:#E1F5EE;border-radius:12px;padding:1.5rem;text-align:center;margin-top:.875rem}
+.success-box i{font-size:40px;color:#1D9E75;display:block;margin-bottom:.75rem}
+.success-box .st{font-size:17px;font-weight:500;color:#085041;margin-bottom:6px}
+.success-box .ss{font-size:13px;color:#0F6E56}
+.error-box{background:#FCEBEB;border-radius:8px;padding:.875rem;font-size:13px;color:#791F1F;display:none;margin-top:.5rem;align-items:center;gap:8px}
+.badge-wrap{display:flex;align-items:center;gap:12px;margin-bottom:.875rem}
+.dpe-badge{width:52px;height:52px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:500;color:#fff;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="header">
+    <h1>Simulateur DPE gratuit</h1>
+    <p>Estimez votre classe énergétique et vos aides en 2 minutes</p>
+  </div>
+
+  <div class="dots">
+    <div class="dot active" id="d1">1</div><div class="dline"></div>
+    <div class="dot" id="d2">2</div><div class="dline"></div>
+    <div class="dot" id="d3">3</div><div class="dline"></div>
+    <div class="dot" id="d4">4</div><div class="dline"></div>
+    <div class="dot" id="d5"><i class="ti ti-check" style="font-size:12px"></i></div>
+  </div>
+
+  <div class="step active card" id="s1">
+    <p class="stitle">Votre logement</p>
+    <p class="ssub">Informations de base sur votre bien immobilier.</p>
+    <div class="field">
+      <label>Type de bien</label>
+      <div class="rgrid">
+        <div class="rc" onclick="sel(this,'type','Maison individuelle')"><i class="ti ti-home"></i>Maison individuelle</div>
+        <div class="rc" onclick="sel(this,'type','Appartement')"><i class="ti ti-building"></i>Appartement</div>
+        <div class="rc" onclick="sel(this,'type','Maison mitoyenne')"><i class="ti ti-layout-sidebar"></i>Maison mitoyenne</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Surface habitable (m²)</label>
+      <input type="number" id="surface" placeholder="ex : 90" min="10" max="600" />
+    </div>
+    <div class="field">
+      <label>Nombre d'occupants</label>
+      <div class="rgrid">
+        <div class="rc" onclick="sel(this,'occup','1')"><i class="ti ti-user"></i>1 personne</div>
+        <div class="rc" onclick="sel(this,'occup','2')"><i class="ti ti-users"></i>2 personnes</div>
+        <div class="rc" onclick="sel(this,'occup','3-4')"><i class="ti ti-users"></i>3–4 personnes</div>
+        <div class="rc" onclick="sel(this,'occup','5+')"><i class="ti ti-users"></i>5+ personnes</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Année de construction</label>
+      <select id="annee">
+        <option value="">— Sélectionner —</option>
+        <option value="av1948">Avant 1948</option>
+        <option value="48-74">1948 – 1974</option>
+        <option value="75-88">1975 – 1988</option>
+        <option value="89-2000">1989 – 2000</option>
+        <option value="2001-12">2001 – 2012</option>
+        <option value="ap2012">Après 2012</option>
+      </select>
+    </div>
+    <div class="brow"><button class="bnext" onclick="go(2)">Continuer <i class="ti ti-arrow-right"></i></button></div>
+  </div>
+
+  <div class="step card" id="s2">
+    <p class="stitle">Enveloppe thermique</p>
+    <p class="ssub">Isolation, parois et menuiseries.</p>
+    <div class="field">
+      <label>Isolation des murs extérieurs</label>
+      <div class="rgrid">
+        <div class="rc" onclick="sel(this,'murs','ITE / ITI récente')"><i class="ti ti-layers-union"></i>ITE / ITI récente</div>
+        <div class="rc" onclick="sel(this,'murs','Isolation partielle')"><i class="ti ti-layers-subtract"></i>Isolation partielle</div>
+        <div class="rc" onclick="sel(this,'murs','Non isolé')"><i class="ti ti-layers-off"></i>Non isolé</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Isolation toiture / combles</label>
+      <div class="rgrid">
+        <div class="rc" onclick="sel(this,'toit','Bonne ≥20cm')"><i class="ti ti-home-check"></i>Bonne (≥ 20 cm)</div>
+        <div class="rc" onclick="sel(this,'toit','Moyenne 10-20cm')"><i class="ti ti-home"></i>Moyenne (10–20 cm)</div>
+        <div class="rc" onclick="sel(this,'toit','Non isolée')"><i class="ti ti-home-off"></i>Non isolée</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Type de vitrage</label>
+      <div class="rgrid">
+        <div class="rc" onclick="sel(this,'vitrage','Triple vitrage')"><i class="ti ti-square-check"></i>Triple vitrage</div>
+        <div class="rc" onclick="sel(this,'vitrage','Double vitrage')"><i class="ti ti-square"></i>Double vitrage</div>
+        <div class="rc" onclick="sel(this,'vitrage','Simple vitrage')"><i class="ti ti-square-dot"></i>Simple vitrage</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Plancher bas</label>
+      <div class="rgrid">
+        <div class="rc" onclick="sel(this,'plansol','Isolé')"><i class="ti ti-check"></i>Isolé</div>
+        <div class="rc" onclick="sel(this,'plansol','Non isolé')"><i class="ti ti-x"></i>Non isolé</div>
+      </div>
+    </div>
+    <div class="brow">
+      <button class="bback" onclick="go(1)"><i class="ti ti-arrow-left"></i></button>
+      <button class="bnext" onclick="go(3)">Continuer <i class="ti ti-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <div class="step card" id="s3">
+    <p class="stitle">Chauffage & eau chaude</p>
+    <p class="ssub">Le système énergétique est le principal levier d'amélioration.</p>
+    <div class="field">
+      <label>Système de chauffage</label>
+      <div class="rgrid">
+        <div class="rc" onclick="sel(this,'chauf','PAC air/eau')"><i class="ti ti-snowflake"></i>PAC air/eau</div>
+        <div class="rc" onclick="sel(this,'chauf','PAC géothermique')"><i class="ti ti-git-branch"></i>PAC géothermique</div>
+        <div class="rc" onclick="sel(this,'chauf','Gaz condensation')"><i class="ti ti-flame"></i>Gaz condensation</div>
+        <div class="rc" onclick="sel(this,'chauf','Gaz standard')"><i class="ti ti-flame"></i>Gaz standard</div>
+        <div class="rc" onclick="sel(this,'chauf','Radiateurs électriques')"><i class="ti ti-bolt"></i>Radiateurs élec.</div>
+        <div class="rc" onclick="sel(this,'chauf','Fioul')"><i class="ti ti-droplet"></i>Fioul</div>
+        <div class="rc" onclick="sel(this,'chauf','Bois / biomasse')"><i class="ti ti-tree"></i>Bois / biomasse</div>
+        <div class="rc" onclick="sel(this,'chauf','Poêle appoint')"><i class="ti ti-flame"></i>Poêle appoint</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Eau chaude sanitaire</label>
+      <div class="rgrid">
+        <div class="rc" onclick="sel(this,'ecs','Chauffe-eau thermodynamique')"><i class="ti ti-wind"></i>Chauffe-eau thermo.</div>
+        <div class="rc" onclick="sel(this,'ecs','Solaire thermique')"><i class="ti ti-sun"></i>Solaire thermique</div>
+        <div class="rc" onclick="sel(this,'ecs','Chaudière gaz')"><i class="ti ti-flame"></i>Chaudière gaz</div>
+        <div class="rc" onclick="sel(this,'ecs','Électrique direct')"><i class="ti ti-bolt"></i>Électrique direct</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Ventilation</label>
+      <div class="rgrid">
+        <div class="rc" onclick="sel(this,'vent','VMC double flux')"><i class="ti ti-air-conditioning"></i>VMC double flux</div>
+        <div class="rc" onclick="sel(this,'vent','VMC simple flux')"><i class="ti ti-wind"></i>VMC simple flux</div>
+        <div class="rc" onclick="sel(this,'vent','Naturelle')"><i class="ti ti-minus"></i>Naturelle / aucune</div>
+      </div>
+    </div>
+    <div class="brow">
+      <button class="bback" onclick="go(2)"><i class="ti ti-arrow-left"></i></button>
+      <button class="bnext" onclick="go(4)">Continuer <i class="ti ti-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <div class="step card" id="s4">
+    <p class="stitle">Profil & localisation</p>
+    <p class="ssub">Détermine le niveau des aides auxquelles vous êtes éligible.</p>
+    <div class="field">
+      <label>Revenus du foyer</label>
+      <div class="rgrid">
+        <div class="rc" onclick="sel(this,'revenu','Très modestes')"><i class="ti ti-star"></i>Très modestes</div>
+        <div class="rc" onclick="sel(this,'revenu','Modestes')"><i class="ti ti-star-half"></i>Modestes</div>
+        <div class="rc" onclick="sel(this,'revenu','Intermédiaires')"><i class="ti ti-circle-half"></i>Intermédiaires</div>
+        <div class="rc" onclick="sel(this,'revenu','Supérieurs')"><i class="ti ti-circle"></i>Supérieurs</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Zone climatique</label>
+      <select id="zone">
+        <option value="">— Sélectionner —</option>
+        <option value="H1">Zone H1 — Rhône-Alpes, Grand-Est, Bourgogne…</option>
+        <option value="H2">Zone H2 — Bretagne, Normandie, Centre…</option>
+        <option value="H3">Zone H3 — PACA, Languedoc, Corse</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Statut propriétaire</label>
+      <div class="rgrid">
+        <div class="rc" onclick="sel(this,'proprio','Propriétaire +2 ans')"><i class="ti ti-calendar-check"></i>Propriétaire +2 ans</div>
+        <div class="rc" onclick="sel(this,'proprio','Propriétaire -2 ans')"><i class="ti ti-calendar"></i>Propriétaire -2 ans</div>
+        <div class="rc" onclick="sel(this,'proprio','Bailleur / locataire')"><i class="ti ti-building-community"></i>Bailleur / locataire</div>
+      </div>
+    </div>
+    <div class="brow">
+      <button class="bback" onclick="go(3)"><i class="ti ti-arrow-left"></i></button>
+      <button class="bnext" onclick="calcResult()">Voir mon résultat <i class="ti ti-chart-bar"></i></button>
+    </div>
+  </div>
+
+  <div class="step" id="s5">
+    <div class="card">
+      <p class="stitle">Votre estimation DPE</p>
+      <p class="ssub">Basé sur la méthode 3CL — résultat indicatif.</p>
+      <div class="badge-wrap">
+        <div class="dpe-badge" id="badge">—</div>
+        <div>
+          <div style="font-size:12px;color:#888">Classe énergétique estimée</div>
+          <div style="font-size:19px;font-weight:500;color:#1a1a1a" id="classlabel">—</div>
+          <div style="font-size:12px;color:#888" id="classcomment">—</div>
+        </div>
+      </div>
+      <div class="mgrid">
+        <div class="mc"><div class="ml">Consommation</div><div class="mv"><span id="rconso">—</span></div><div class="mu">kWh EP/m²/an</div></div>
+        <div class="mc"><div class="ml">Émissions CO₂</div><div class="mv"><span id="rco2">—</span></div><div class="mu">kg CO₂/m²/an</div></div>
+        <div class="mc"><div class="ml">Coût annuel estimé</div><div class="mv"><span id="rcout">—</span> €</div><div class="mu">charges énergie</div></div>
+        <div class="mc"><div class="ml">Économies potentielles</div><div class="mv"><span id="rgain">—</span> €</div><div class="mu">vers classe A/B</div></div>
+      </div>
+      <div class="dpe-scale" id="scale"></div>
+    </div>
+
+    <p class="sect-label"><i class="ti ti-coin" style="vertical-align:-2px;margin-right:4px"></i>Aides financières estimées</p>
+    <div id="warn-inelig" class="warn-badge" style="display:none">
+      <i class="ti ti-alert-triangle" style="font-size:16px;flex-shrink:0"></i>
+      <span id="warn-txt">Attention : certaines conditions limitent l'accès aux aides.</span>
+    </div>
+    <div class="aide-card">
+      <div class="aide-header">
+        <div class="aide-icon green"><i class="ti ti-home-heart"></i></div>
+        <div><div class="aide-name">MaPrimeRénov'</div><div class="aide-sub">ANAH — sous condition de ressources</div></div>
+        <div class="aide-montant" id="mpr-val">—</div>
+      </div>
+      <div class="aide-detail" id="mpr-detail">—</div>
+    </div>
+    <div class="aide-card">
+      <div class="aide-header">
+        <div class="aide-icon blue"><i class="ti ti-bolt"></i></div>
+        <div><div class="aide-name">CEE — Certificats d'économie d'énergie</div><div class="aide-sub">Cumulable avec MaPrimeRénov'</div></div>
+        <div class="aide-montant" id="cee-val">—</div>
+      </div>
+      <div class="aide-detail" id="cee-detail">—</div>
+    </div>
+    <div class="aide-card">
+      <div class="aide-header">
+        <div class="aide-icon amber"><i class="ti ti-percentage"></i></div>
+        <div><div class="aide-name">Éco-PTZ</div><div class="aide-sub">Prêt sans intérêts</div></div>
+        <div class="aide-montant" id="ptz-val">—</div>
+      </div>
+      <div class="aide-detail" id="ptz-detail">—</div>
+    </div>
+    <div class="aide-card">
+      <div class="aide-header">
+        <div class="aide-icon purple"><i class="ti ti-receipt-tax"></i></div>
+        <div><div class="aide-name">TVA à taux réduit</div><div class="aide-sub">Sur travaux par professionnel RGE</div></div>
+        <div class="aide-montant">5,5 %</div>
+      </div>
+      <div class="aide-detail">Au lieu de 20 % — s'applique sur l'ensemble des travaux d'amélioration énergétique.</div>
+    </div>
+    <div class="total-bar">
+      <div>
+        <div class="tl" style="font-weight:500">Total aides estimées</div>
+        <div class="tl" style="font-size:11px">hors TVA réduite et Éco-PTZ</div>
+      </div>
+      <div class="tv" id="total-aides">—</div>
+    </div>
+    <div class="warn-badge">
+      <i class="ti ti-info-circle" style="font-size:16px;flex-shrink:0;color:#854F0B"></i>
+      <span>Estimations indicatives. Les montants réels dépendent du devis des travaux et d'un audit énergétique réglementaire.</span>
+    </div>
+
+    <div class="lead-box" id="lead-form-box">
+      <p class="lt"><i class="ti ti-tool" style="color:#1D9E75;margin-right:5px"></i>Obtenez des devis d'installateurs RGE</p>
+      <p class="ls">Des professionnels certifiés de votre région vous accompagnent pour améliorer votre classe DPE et monter vos dossiers d'aides.</p>
+      <div class="lfield"><label>Prénom *</label><input type="text" id="lp" placeholder="ex : Marie" /></div>
+      <div class="lfield"><label>Email *</label><input type="email" id="le" placeholder="ex : marie@email.com" /></div>
+      <div class="lfield"><label>Téléphone</label><input type="tel" id="lt2" placeholder="ex : 06 12 34 56 78" /></div>
+      <div class="error-box" id="err-box"><i class="ti ti-alert-circle"></i><span id="err-txt">Erreur</span></div>
+      <button class="blead" id="btn-lead" onclick="submitLead()">
+        <i class="ti ti-send"></i>Recevoir des devis gratuits
+      </button>
+      <p class="privacy"><i class="ti ti-lock" style="font-size:12px"></i>Vos coordonnées sont transmises à des professionnels RGE de votre région uniquement.</p>
+    </div>
+
+    <div class="success-box" id="success-box" style="display:none">
+      <i class="ti ti-circle-check"></i>
+      <div class="st">Votre demande a bien été envoyée !</div>
+      <div class="ss">Un installateur RGE de votre région vous contactera sous 24–48h.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const WEBHOOK='https://hook.eu1.make.com/2eh9uxtcor85fbvmv1vgoun4ibs9ot24';
+const D={};
+const DPE_COLORS={A:'#319834',B:'#33cc33',C:'#b0d600',D:'#ffcc00',E:'#ff9900',F:'#ff6600',G:'#cc0000'};
+const DPE_RANGES=[{cl:'A',max:70},{cl:'B',max:110},{cl:'C',max:180},{cl:'D',max:250},{cl:'E',max:330},{cl:'F',max:420},{cl:'G',max:9999}];
+const CHAUF_EP={'PAC air/eau':0.6,'PAC géothermique':0.4,'Gaz condensation':1.0,'Gaz standard':1.0,'Radiateurs électriques':2.58,'Fioul':1.0,'Bois / biomasse':0.6,'Poêle appoint':0.6};
+const CHAUF_CO2={'PAC air/eau':56,'PAC géothermique':56,'Gaz condensation':205,'Gaz standard':230,'Radiateurs électriques':56,'Fioul':324,'Bois / biomasse':30,'Poêle appoint':30};
+const CHAUF_PRIX={'PAC air/eau':0.18,'PAC géothermique':0.18,'Gaz condensation':0.13,'Gaz standard':0.13,'Radiateurs électriques':0.25,'Fioul':0.12,'Bois / biomasse':0.07,'Poêle appoint':0.07};
+const ANNEE_BASE={'av1948':260,'48-74':220,'75-88':180,'89-2000':140,'2001-12':100,'ap2012':60};
+const ZONE_COEF={'H1':1.15,'H2':1.0,'H3':0.85,'':1.0};
+let resultData={};
+
+function sel(el,key,val){D[key]=val;el.parentElement.querySelectorAll('.rc').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');}
+function go(n){document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));document.getElementById('s'+n).classList.add('active');for(let i=1;i<=5;i++){const d=document.getElementById('d'+i);d.classList.remove('active','done');if(i<n)d.classList.add('done');else if(i===n)d.classList.add('active');}window.scrollTo({top:0,behavior:'smooth'});}
+function getClasse(ep){for(const r of DPE_RANGES)if(ep<=r.max)return r.cl;return 'G';}
+
+function calcResult(){
+  const surf=parseInt(document.getElementById('surface').value)||80;
+  const annee=document.getElementById('annee').value||'89-2000';
+  const zone=document.getElementById('zone').value||'H2';
+  let epBase=(ANNEE_BASE[annee]||150)*ZONE_COEF[zone];
+  if(D.type==='Appartement')epBase*=0.85;
+  if(D.type==='Maison mitoyenne')epBase*=0.92;
+  if(D.murs==='ITE / ITI récente')epBase-=40;
+  else if(D.murs==='Isolation partielle')epBase-=15;
+  else if(D.murs==='Non isolé')epBase+=30;
+  if(D.toit==='Bonne ≥20cm')epBase-=35;
+  else if(D.toit==='Moyenne 10-20cm')epBase-=15;
+  else if(D.toit==='Non isolée')epBase+=25;
+  if(D.vitrage==='Triple vitrage')epBase-=20;
+  else if(D.vitrage==='Simple vitrage')epBase+=30;
+  if(D.plansol==='Non isolé')epBase+=15;
+  if(D.vent==='VMC double flux')epBase-=15;
+  else if(D.vent==='Naturelle')epBase+=10;
+  const chauf=D.chauf||'Gaz standard';
+  const coefEP=CHAUF_EP[chauf]||1.0;
+  const coefCO2=CHAUF_CO2[chauf]||200;
+  const prixkWh=CHAUF_PRIX[chauf]||0.13;
+  let epFinal=Math.max(25,Math.round(epBase*coefEP));
+  const ecs=D.ecs||'Électrique direct';
+  if(ecs==='Chauffe-eau thermodynamique')epFinal-=Math.round(surf*0.04);
+  else if(ecs==='Solaire thermique')epFinal-=Math.round(surf*0.08);
+  else if(ecs==='Électrique direct')epFinal+=Math.round(surf*0.06);
+  epFinal=Math.max(25,epFinal);
+  const co2=Math.round(epFinal*coefCO2/1000*10)/10;
+  const coutAn=Math.round(epFinal*surf*prixkWh/100)*100;
+  const gain=Math.max(0,coutAn-Math.round(80*surf*0.18/100)*100);
+  const classe=getClasse(epFinal);
+  document.getElementById('rconso').textContent=epFinal;
+  document.getElementById('rco2').textContent=co2;
+  document.getElementById('rcout').textContent=coutAn.toLocaleString('fr-FR');
+  document.getElementById('rgain').textContent=gain.toLocaleString('fr-FR');
+  const badge=document.getElementById('badge');badge.textContent=classe;badge.style.background=DPE_COLORS[classe];
+  const comments={A:'Très performant — objectif BBC',B:'Performant — faibles charges',C:'Assez performant',D:'Peu performant — à améliorer',E:'Passoire thermique — classe E',F:'Passoire thermique — classe F',G:'Passoire thermique — obligation de travaux'};
+  const descs={A:'Conforme aux meilleurs standards',B:'En dessous de 110 kWh',C:'Entre 111 et 180 kWh',D:'Entre 181 et 250 kWh',E:'Entre 251 et 330 kWh',F:'Entre 331 et 420 kWh',G:'Au-dessus de 420 kWh'};
+  document.getElementById('classlabel').textContent=comments[classe]||classe;
+  document.getElementById('classcomment').textContent=descs[classe]||'';
+  const scaleEl=document.getElementById('scale');scaleEl.innerHTML='';
+  const widths={A:'38%',B:'46%',C:'56%',D:'66%',E:'76%',F:'88%',G:'100%'};
+  const ranges={A:'< 70',B:'70–110',C:'111–180',D:'181–250',E:'251–330',F:'331–420',G:'> 420'};
+  DPE_RANGES.forEach(r=>{const row=document.createElement('div');row.className='drow'+(r.cl===classe?' cur':'');row.innerHTML=`<div class="dbar" style="width:${widths[r.cl]};background:${DPE_COLORS[r.cl]}">${r.cl}</div><span style="font-size:11px;color:#888">${ranges[r.cl]} kWh/m²/an</span>${r.cl===classe?'<span class="cur-lbl">← vous</span>':''}`;scaleEl.appendChild(row);});
+  const rev=D.revenu||'Intermédiaires';
+  const proprio=D.proprio||'Propriétaire +2 ans';
+  const inelig=proprio==='Propriétaire -2 ans';
+  document.getElementById('warn-inelig').style.display=inelig?'flex':'none';
+  const mprTaux={'Très modestes':0.7,'Modestes':0.5,'Intermédiaires':0.35,'Supérieurs':0.15};
+  const taux=inelig?0:(mprTaux[rev]||0.35);
+  const travaux_ref=Math.round(surf*380/100)*100;
+  let mpr=0;
+  if(['G','F','E'].includes(classe)&&taux>0){mpr=Math.round(travaux_ref*taux/500)*500;const caps={'Très modestes':70000,'Modestes':50000,'Intermédiaires':35000,'Supérieurs':15000};mpr=Math.min(mpr,caps[rev]||35000);}
+  document.getElementById('mpr-val').textContent=mpr>0?mpr.toLocaleString('fr-FR')+' €':'Non éligible';
+  document.getElementById('mpr-detail').textContent=mpr>0?`Taux de ${Math.round(taux*100)}% — travaux éligibles estimés à ${travaux_ref.toLocaleString('fr-FR')} €. Rénovation d'ampleur (gain ≥ 2 classes requis).`:`Taux de ${Math.round(taux*100)}% — uniquement pour geste unique (PAC, isolation).`;
+  const base_cee={G:4500,F:3500,E:2500,D:1500};
+  let cee=['G','F','E','D'].includes(classe)?(base_cee[classe]||0):0;
+  if((rev==='Très modestes'||rev==='Modestes')&&cee>0)cee=Math.round(cee*1.5);
+  document.getElementById('cee-val').textContent=cee>0?'~ '+cee.toLocaleString('fr-FR')+' €':'< 500 €';
+  document.getElementById('cee-detail').textContent="Prime versée par les fournisseurs d'énergie. Cumulable avec MaPrimeRénov'. Montant à négocier.";
+  const ptzMax=rev==='Supérieurs'?0:50000;
+  document.getElementById('ptz-val').textContent=ptzMax>0?"Jusqu'à "+ptzMax.toLocaleString('fr-FR')+' €':'Non éligible';
+  document.getElementById('ptz-detail').textContent=ptzMax>0?"Prêt sans intérêts jusqu'à 50 000 € sur 20 ans — via banques partenaires agréées.":'Ménages aux revenus supérieurs non éligibles depuis 2024.';
+  const total=mpr+cee;
+  document.getElementById('total-aides').textContent=total>0?total.toLocaleString('fr-FR')+' €':'< 1 000 €';
+  resultData={classe,epFinal,co2,coutAn,gain,mpr,cee,surf,zone:zone||'Non renseignée',chauf,ecs,type:D.type||'',revenu:rev,proprio};
+  go(5);
+}
+
+async function submitLead(){
+  const prenom=document.getElementById('lp').value.trim();
+  const email=document.getElementById('le').value.trim();
+  const tel=document.getElementById('lt2').value.trim();
+  const errBox=document.getElementById('err-box');
+  const errTxt=document.getElementById('err-txt');
+  errBox.style.display='none';
+  if(!prenom||!email){errTxt.textContent='Merci de renseigner votre prénom et email.';errBox.style.display='flex';return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){errTxt.textContent='Adresse email invalide.';errBox.style.display='flex';return;}
+  const btn=document.getElementById('btn-lead');
+  btn.disabled=true;btn.innerHTML='<i class="ti ti-loader"></i> Envoi en cours…';
+  const now=new Date();
+  const dateStr=now.toLocaleDateString('fr-FR')+' '+now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  const payload={date:dateStr,prenom,email,telephone:tel||'Non renseigné',classe_dpe:resultData.classe||'—',consommation_kwh:resultData.epFinal||'—',cout_annuel_eur:resultData.coutAn||'—',economies_potentielles_eur:resultData.gain||'—',co2_kg:resultData.co2||'—',surface_m2:resultData.surf||'—',type_logement:resultData.type||'Non renseigné',chauffage:resultData.chauf||'Non renseigné',ecs:resultData.ecs||'Non renseigné',zone_climatique:resultData.zone||'Non renseignée',revenus:resultData.revenu||'Non renseigné',statut_proprio:resultData.proprio||'Non renseigné',aide_mpr_eur:resultData.mpr||0,aide_cee_eur:resultData.cee||0};
+  try{
+    await fetch(WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    document.getElementById('lead-form-box').style.display='none';
+    document.getElementById('success-box').style.display='block';
+  }catch(e){
+    btn.disabled=false;btn.innerHTML='<i class="ti ti-send"></i>Recevoir des devis gratuits';
+    errTxt.textContent="Erreur de connexion. Vérifiez votre connexion et réessayez.";
+    errBox.style.display='flex';
+  }
+}
+</script>
+</body>
+</html>
